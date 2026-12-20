@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATLAS — Macro-to-Micro Critical Thinking Engine</title>
+  <!-- Google Fonts: Cormorant Garamond / Playfair Display & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#0F1C2E',
+            charcoal: '#181A1F',
+            alabaster: '#F7F5F0',
+            champagne: '#B89F72',
+            slateBlue: '#2C3E50',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', '"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Subtle editorial texture & custom scrollbars */
+    body {
+      background: linear-gradient(145deg, #0F1C2E 0%, #141B26 48%, #181A1F 100%);
+      color: #F7F5F0;
+      min-height: 100vh;
+    }
+
+    .editorial-border {
+      border: 1px solid rgba(184, 159, 114, 0.25);
+    }
+
+    .gold-divider {
+      height: 1px;
+      background: linear-gradient(90deg, rgba(184,159,114,0) 0%, rgba(184,159,114,0.55) 50%, rgba(184,159,114,0) 100%);
+    }
+
+    .card-surface {
+      background: rgba(24, 26, 31, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .card-alabaster {
+      background: #F7F5F0;
+      color: #181A1F;
+    }
+
+    /* Smooth fade transition for panels */
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0F1C2E;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2C3E50;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B89F72;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-champagne/30 selection:text-alabaster">
+
+  <!-- Toast Notification (replaces alert/confirm) -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden transform transition-all duration-300">
+    <div class="bg-alabaster text-charcoal px-5 py-3 rounded-lg shadow-2xl border border-champagne flex items-center gap-3">
+      <span class="w-2 h-2 rounded-full bg-champagne"></span>
+      <span id="toast-message" class="text-sm font-medium tracking-wide"></span>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+    <!-- 1. Header / Hero Bar -->
+    <header class="mb-8 sm:mb-10">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6">
+        <!-- Brand Identity -->
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.28em] text-champagne font-medium mb-2">
+            CessA Atelier · Intelligence Desk
+          </p>
+          <h1 class="font-serif text-4xl sm:text-5xl font-semibold tracking-wider text-alabaster leading-none">
+            ATLAS
+          </h1>
+          <p class="mt-2.5 text-sm sm:text-base text-alabaster/75 font-light tracking-wide">
+            Macro-to-Micro Critical Thinking Engine <span class="text-champagne mx-1.5">·</span> Sparring Partner
+          </p>
+        </div>
+
+        <!-- Mode Tabs -->
+        <nav class="flex items-center gap-2 bg-charcoal/80 p-1.5 rounded-xl editorial-border self-start md:self-auto" role="tablist">
+          <button
+            id="tab-sparring"
+            onclick="switchMode('sparring')"
+            role="tab"
+            aria-selected="true"
+            class="px-5 py-2.5 rounded-lg text-xs sm:text-sm font-medium tracking-wide transition-all duration-200 bg-champagne text-navy shadow-sm"
+          >
+            Sparring Partner
+          </button>
+          <button
+            id="tab-archive"
+            onclick="switchMode('archive')"
+            role="tab"
+            aria-selected="false"
+            class="px-5 py-2.5 rounded-lg text-xs sm:text-sm font-medium tracking-wide transition-all duration-200 text-alabaster/70 hover:text-alabaster flex items-center gap-2"
+          >
+            <span>Archive</span>
+            <span id="archive-count" class="text-[10px] px-1.5 py-0.5 rounded-full bg-slateBlue/80 text-alabaster">1</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="gold-divider w-full"></div>
+
+      <!-- Minimalist Topic Tag Selector -->
+      <div class="mt-6 flex flex-wrap items-center gap-2.5" id="topic-selector-bar">
+        <span class="text-[11px] uppercase tracking-[0.2em] text-alabaster/50 mr-1">Focus Domain:</span>
+        <!-- Tags populated via JS -->
+      </div>
+    </header>
+
+    <!-- 2. Main Interactive Workspace: Sparring Partner Mode -->
+    <main id="view-sparring" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 fade-in">
+
+      <!-- Left Column: User Input Card (Required Before Analysis) -->
+      <section class="lg:col-span-5 flex flex-col">
+        <div class="card-surface editorial-border rounded-2xl p-6 sm:p-7 shadow-xl h-full flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-5">
+              <h2 class="font-serif text-xl sm:text-2xl text-alabaster tracking-wide">
+                The Thesis
+              </h2>
+              <span class="text-[10px] uppercase tracking-[0.22em] text-champagne border border-champagne/40 px-2.5 py-1 rounded-full">
+                Input Required
+              </span>
+            </div>
+
+            <!-- 1. Macro Fact / News Snippet -->
+            <div class="mb-5">
+              <label for="macro-fact" class="block text-xs uppercase tracking-[0.14em] text-alabaster/80 mb-2">
+                1. Macro Fact / News Snippet
+              </label>
+              <input
+                type="text"
+                id="macro-fact"
+                placeholder="e.g., Central banks delay rate cuts amid sticky services inflation..."
+                class="w-full rounded-xl bg-navy/80 border border-slateBlue focus:border-champagne focus:outline-none px-4 py-3 text-sm text-alabaster placeholder-alabaster/35 transition-colors"
+              />
+            </div>
+
+            <!-- 2. My Initial Hypothesis (Required) -->
+            <div class="mb-4">
+              <div class="flex items-center justify-between mb-2">
+                <label for="initial-hypothesis" class="block text-xs uppercase tracking-[0.14em] text-alabaster/80">
+                  2. My Initial Hypothesis <span class="text-champagne">*</span>
+                </label>
+                <span class="text-[10px] text-alabaster/45 italic">Write before seeking counterpoints</span>
+              </div>
+              <textarea
+                id="initial-hypothesis"
+                rows="6"
+                placeholder="What do you think the ripple effect will be? State your reasoning, assumptions, or predicted impact on your field of interest..."
+                class="w-full rounded-xl bg-navy/80 border border-slateBlue focus:border-champagne focus:outline-none px-4 py-3 text-sm text-alabaster placeholder-alabaster/35 leading-relaxed resize-none transition-colors"
+              ></textarea>
+              <p id="input-prompt" class="mt-2 text-xs text-champagne/90 hidden">
+                Please articulate your initial hypothesis first—ATLAS challenges thinking, it doesn't replace it.
+              </p>
+            </div>
+          </div>
+
+          <!-- Action Button -->
+          <div class="pt-4 mt-2 border-t border-slateBlue/50">
+            <button
+              id="btn-challenge"
+              onclick="runChallenge()"
+              class="w-full py-3.5 px-6 rounded-xl bg-champagne text-navy font-semibold text-sm tracking-wide hover:bg-[#cbb387] active:scale-[0.99] transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+            >
+              <span>Challenge My Thinking</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+            <p class="mt-3 text-[11px] text-center text-alabaster/45 font-light">
+              Anti-passive-reading protocol: form your hypothesis first to activate the sparring engine.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Counter-Analysis Output Card (The "Penanya Balik" Engine) -->
+      <section class="lg:col-span-7 flex flex-col">
+        <div class="card-alabaster rounded-2xl p-6 sm:p-8 shadow-2xl border border-champagne/40 h-full flex flex-col">
+
+          <!-- Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-charcoal/10">
+            <div>
+              <h2 class="font-serif text-xl sm:text-2xl text-navy font-semibold tracking-wide">
+                Penanya Balik
+              </h2>
+              <p class="text-xs text-charcoal/60 mt-0.5">
+                Counter-Analysis & Dialectical Inquiry Engine
+              </p>
+            </div>
+            <span id="active-domain-badge" class="text-[11px] font-medium px-3 py-1 rounded-full bg-navy text-alabaster tracking-wide">
+              #Finance-Investing
+            </span>
+          </div>
+
+          <!-- Empty State -->
+          <div id="output-empty" class="flex-1 flex flex-col items-center justify-center text-center py-14 px-4">
+            <div class="w-12 h-12 rounded-full border border-champagne/60 flex items-center justify-center mb-4 text-champagne font-serif text-xl italic">
+              A
+            </div>
+            <p class="font-serif text-lg text-navy mb-1">Awaiting Your Thesis</p>
+            <p class="text-sm text-charcoal/60 max-w-sm leading-relaxed">
+              Enter a macro fact and your initial hypothesis on the left to initiate a structured three-part counter-examination.
+            </p>
+          </div>
+
+          <!-- Generated Counter-Analysis Content -->
+          <div id="output-content" class="hidden flex-1 flex flex-col justify-between pt-5 space-y-5 fade-in">
+            <div class="space-y-4">
+
+              <!-- 1. Blind Spot Check -->
+              <div class="p-4 sm:p-5 rounded-xl bg-navy/[0.04] border-l-2 border-champagne">
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span class="text-[10px] font-semibold uppercase tracking-[0.2em] text-champagne">01 · Blind Spot Check</span>
+                </div>
+                <p id="res-blindspot" class="text-sm text-charcoal/90 leading-relaxed"></p>
+              </div>
+
+              <!-- 2. The Opposite Case (Devil's Advocate) -->
+              <div class="p-4 sm:p-5 rounded-xl bg-navy/[0.04] border-l-2 border-slateBlue">
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span class="text-[10px] font-semibold uppercase tracking-[0.2em] text-slateBlue">02 · The Opposite Case (Devil's Advocate)</span>
+                </div>
+                <p id="res-opposite" class="text-sm text-charcoal/90 leading-relaxed"></p>
+              </div>
+
+              <!-- 3. One Sharp Question -->
+              <div class="p-4 sm:p-5 rounded-xl bg-navy text-alabaster">
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span class="text-[10px] font-semibold uppercase tracking-[0.2em] text-champagne">03 · One Sharp Question</span>
+                </div>
+                <p id="res-question" class="font-serif italic text-base sm:text-lg leading-snug text-alabaster"></p>
+              </div>
+
+            </div>
+
+            <!-- 3. Final Revised Takeaway -->
+            <div class="pt-4 border-t border-charcoal/10">
+              <label for="revised-takeaway" class="block text-xs uppercase tracking-[0.14em] text-navy font-semibold mb-2">
+                3. Final Revised Takeaway
+              </label>
+              <textarea
+                id="revised-takeaway"
+                rows="3"
+                placeholder="After considering the blind spot and opposite case, refine your updated conclusion here..."
+                class="w-full rounded-xl bg-white border border-charcoal/15 focus:border-navy focus:outline-none px-4 py-3 text-sm text-charcoal placeholder-charcoal/40 leading-relaxed resize-none transition-colors"
+              ></textarea>
+              <div class="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <span class="text-[11px] text-charcoal/55">Saved entries include a one-click Markdown export for Capacities.</span>
+                <button
+                  onclick="saveToArchive()"
+                  class="px-5 py-2.5 rounded-xl bg-navy text-alabaster text-xs sm:text-sm font-medium tracking-wide hover:bg-slateBlue transition-colors shadow-md cursor-pointer"
+                >
+                  Save to ATLAS Archive
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 3. Archive View -->
+    <section id="view-archive" class="hidden fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <h2 class="font-serif text-2xl sm:text-3xl text-alabaster tracking-wide">
+            Intellectual Archive
+          </h2>
+          <p class="text-sm text-alabaster/65 mt-1">
+            Curated record of tested hypotheses, counter-questions, and refined mental models.
+          </p>
+        </div>
+        <button
+          onclick="switchMode('sparring')"
+          class="text-xs uppercase tracking-[0.18em] text-champagne hover:underline self-start sm:self-auto"
+        >
+          + New Sparring Session
+        </button>
+      </div>
+
+      <div id="archive-list" class="grid grid-cols-1 gap-5">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // --- State & Topic Definitions ---
+    const TOPICS = [
+      '#Finance-Investing',
+      '#Cybersecurity',
+      '#Tech-AI',
+      '#FinTech',
+      '#Macroeconomics'
+    ];
+
+    let activeTopic = '#Finance-Investing';
+    let currentAnalysis = null;
+
+    // Pre-seeded realistic sample entry related to FinTech/AI
+    let archiveEntries = [
+      {
+        id: 'sample-01',
+        date: '2026-12-18',
+        topic: '#FinTech',
+        macroFact: 'Major Southeast Asian digital banks are integrating autonomous AI agents for real-time credit scoring and fraud prevention.',
+        originalHypothesis: 'AI-driven credit scoring will rapidly reduce default rates and allow digital banks to outcompete traditional incumbents within 18 months.',
+        blindSpot: 'Your hypothesis assumes historical transaction data accurately predicts future borrower behavior during a downturn, ignoring model drift and unseen regulatory caps.',
+        oppositeCase: 'Traditional banks with sticky low-cost deposits and established compliance teams may simply license the same AI infrastructure—turning AI from a disruptor moat into a commodity while avoiding early-mover regulatory fines.',
+        sharpQuestion: 'If the AI underwriting model fails systematically during a macro liquidity crunch, who absorbs the loss—and what verifiable edge stops incumbents from copying it?',
+        revisedTakeaway: 'AI credit scoring lowers operational cost, but distribution, low-cost deposit funding, and regulatory resilience remain the true durable moats for digital banks.'
+      }
+    ];
+
+    // --- DOM Initialization ---
+    window.addEventListener('DOMContentLoaded', () => {
+      renderTopicSelector();
+      renderArchive();
+      updateArchiveCount();
+
+      // Clear warning message when user starts typing hypothesis
+      document.getElementById('initial-hypothesis').addEventListener('input', () => {
+        document.getElementById('input-prompt').classList.add('hidden');
+      });
+    });
+
+    // --- UI Rendering Functions ---
+    function renderTopicSelector() {
+      const container = document.getElementById('topic-selector-bar');
+      // Keep the label, clear previous buttons
+      container.innerHTML = '<span class="text-[11px] uppercase tracking-[0.2em] text-alabaster/50 mr-1">Focus Domain:</span>';
+
+      TOPICS.forEach(topic => {
+        const isActive = topic === activeTopic;
+        const btn = document.createElement('button');
+        btn.textContent = topic;
+        btn.onclick = () => selectTopic(topic);
+        btn.className = isActive
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-medium tracking-wide bg-champagne/20 text-champagne border border-champagne transition-all'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-normal tracking-wide bg-transparent text-alabaster/65 border border-slateBlue/70 hover:border-alabaster/50 hover:text-alabaster transition-all';
+        container.appendChild(btn);
+      });
+
+      document.getElementById('active-domain-badge').textContent = activeTopic;
+    }
+
+    function selectTopic(topic) {
+      activeTopic = topic;
+      renderTopicSelector();
+    }
+
+    function switchMode(mode) {
+      const sparringView = document.getElementById('view-sparring');
+      const archiveView = document.getElementById('view-archive');
+      const tabSparring = document.getElementById('tab-sparring');
+      const tabArchive = document.getElementById('tab-archive');
+
+      if (mode === 'sparring') {
+        sparringView.classList.remove('hidden');
+        archiveView.classList.add('hidden');
+
+        tabSparring.className = 'px-5 py-2.5 rounded-lg text-xs sm:text-sm font-medium tracking-wide transition-all duration-200 bg-champagne text-navy shadow-sm';
+        tabArchive.className = 'px-5 py-2.5 rounded-lg text-xs sm:text-sm font-medium tracking-wide transition-all duration-200 text-alabaster/70 hover:text-alabaster flex items-center gap-2';
+      } else {
+        sparringView.classList.add('hidden');
+        archiveView.classList.remove('hidden');
+
+        tabArchive.className = 'px-5 py-2.5 rounded-lg text-xs sm:text-sm font-medium tracking-wide transition-all duration-200 bg-champagne text-navy shadow-sm flex items-center gap-2';
+        tabSparring.className = 'px-5 py-2.5 rounded-lg text-xs sm:text-sm font-medium tracking-wide transition-all duration-200 text-alabaster/70 hover:text-alabaster';
+        renderArchive();
+      }
+    }
+
+    // --- Smart Client-Side "Penanya Balik" Counter-Analysis Engine ---
+    function generateCounterAnalysis(topic, fact, hypothesis) {
+      const combined = `${fact} ${hypothesis}`.toLowerCase();
+
+      // Keyword detection for tailored critical questioning
+      const hasRateOrInflation = /rate|inflation|fed|bank indonesia|bi rate|interest|yield|bond|debt/.test(combined);
+      const hasAIOrAuto = /\bai\b|artificial intelligence|llm|agent|model|automation|chip|gpu/.test(combined);
+      const hasCyber = /cyber|hack|breach|security|ransomware|zero-day|privacy|fraud|attack/.test(combined);
+      const hasStockOrInvest = /stock|market|equity|portfolio|buy|sell|valuation|crash|bubble|etf/.test(combined);
+
+      const templates = {
+        '#Finance-Investing': {
+          blindSpot: hasStockOrInvest
+            ? 'Your thesis may conflate a compelling narrative with an attractive price. Markets often price in consensus expectations months before the headline becomes obvious.'
+            : 'You appear to be projecting a single linear outcome without accounting for risk-adjusted return, liquidity constraints, or time-horizon mismatch.',
+          oppositeCase: 'What if valuations already reflect this exact scenario, meaning the "obvious" move yields flat or negative real returns while capital rotates quietly into overlooked defensive assets?',
+          sharpQuestion: 'What specific piece of evidence over the next 6 months would prove your initial thesis wrong—and would you have the discipline to adjust?'
+        },
+        '#Cybersecurity': {
+          blindSpot: hasCyber
+            ? 'This reasoning focuses heavily on technical perimeter defenses while potentially underestimating human error, third-party supply-chain exposure, or incentive misalignment.'
+            : 'You may be assuming security upgrades automatically translate into lower systemic risk without examining attacker economics and response latency.',
+          oppositeCase: 'Even if defenders deploy stronger tools, adversaries adopt the same automation to lower the cost of targeted attacks—potentially keeping net breach risk constant or higher.',
+          sharpQuestion: 'Where is the single weakest non-technical link in this system that an attacker could exploit without touching the core technology?'
+        },
+        '#Tech-AI': {
+          blindSpot: hasAIOrAuto
+            ? 'Your hypothesis treats capability improvements as immediate real-world adoption, overlooking integration friction, energy/compute bottlenecks, and organizational inertia.'
+            : 'There is an underlying assumption that faster innovation automatically creates durable economic capture for the builders rather than flowing to end users.',
+          oppositeCase: 'Open-weight models and rapid commoditization could collapse margins for early leaders—leaving distribution channels and proprietary datasets as the only real winners.',
+          sharpQuestion: 'Once this technology becomes cheap and widely accessible to every competitor, what scarce asset remains truly hard to replicate?'
+        },
+        '#FinTech': {
+          blindSpot: hasRateOrInflation
+            ? 'Your prediction may underestimate how funding costs and regulatory capital requirements compress unit economics when easy liquidity dries up.'
+            : 'You appear to assume superior user experience alone is enough to shift financial trust away from regulated incumbents.',
+          oppositeCase: 'Traditional institutions with sticky low-cost deposits can partner with or acquire modern infrastructure—capturing efficiency gains without bearing early-mover customer acquisition losses.',
+          sharpQuestion: 'If growth capital tightened sharply tomorrow, would this model survive purely on its own core unit economics?'
+        },
+        '#Macroeconomics': {
+          blindSpot: hasRateOrInflation
+            ? 'Your analysis risks isolating one headline indicator (like rates or CPI) while overlooking lagging effects across employment, household debt, and global currency flows.'
+            : 'You may be assuming policy intentions translate cleanly into real-economy behavior, ignoring second-order psychological and geopolitical responses.',
+          oppositeCase: 'Markets frequently overshoot in both directions; a policy meant to cool or stimulate demand could trigger an unintended structural shift in a completely different sector.',
+          sharpQuestion: 'Who quietly absorbs the hidden cost of this macro trend over the next 2–3 years—and how does that reshape your personal action plan?'
+        }
+      };
+
+      const selected = templates[topic] || templates['#Macroeconomics'];
+
+      // Add a crisp contextual anchor referencing the user's snippet
+      const snippetPreview = fact.trim().length > 0
+        ? `Regarding "${fact.trim().slice(0, 68)}${fact.trim().length > 68 ? '…' : ''}": `
+        : '';
+
+      return {
+        blindSpot: snippetPreview + selected.blindSpot,
+        oppositeCase: selected.oppositeCase,
+        sharpQuestion: selected.sharpQuestion
+      };
+    }
+
+    function runChallenge() {
+      const factInput = document.getElementById('macro-fact').value.trim();
+      const hypothesisInput = document.getElementById('initial-hypothesis').value.trim();
+      const promptEl = document.getElementById('input-prompt');
+
+      if (!hypothesisInput) {
+        promptEl.classList.remove('hidden');
+        document.getElementById('initial-hypothesis').focus();
+        return;
+      }
+
+      promptEl.classList.add('hidden');
+      const feedback = generateCounterAnalysis(activeTopic, factInput, hypothesisInput);
+
+      currentAnalysis = {
+        topic: activeTopic,
+        macroFact: factInput || '(No headline provided)',
+        originalHypothesis: hypothesisInput,
+        ...feedback
+      };
+
+      document.getElementById('res-blindspot').textContent = feedback.blindSpot;
+      document.getElementById('res-opposite').textContent = feedback.oppositeCase;
+      document.getElementById('res-question').textContent = `"${feedback.sharpQuestion}"`;
+      document.getElementById('revised-takeaway').value = '';
+
+      document.getElementById('output-empty').classList.add('hidden');
+      const contentEl = document.getElementById('output-content');
+      contentEl.classList.remove('hidden');
+      // Re-trigger gentle fade
+      contentEl.classList.remove('fade-in');
+      void contentEl.offsetWidth;
+      contentEl.classList.add('fade-in');
+
+      showToast('Counter-analysis generated. Challenge your thesis.');
+    }
+
+    function saveToArchive() {
+      if (!currentAnalysis) {
+        showToast('Run a challenge first before saving.');
+        return;
+      }
+
+      const revised = document.getElementById('revised-takeaway').value.trim();
+      if (!revised) {
+        showToast('Please write your revised takeaway before archiving.');
+        document.getElementById('revised-takeaway').focus();
+        return;
+      }
+
+      const today = new Date().toISOString().split('T')[0];
+      const entry = {
+        id: 'atlas-' + Date.now(),
+        date: today,
+        topic: currentAnalysis.topic,
+        macroFact: currentAnalysis.macroFact,
+        originalHypothesis: currentAnalysis.originalHypothesis,
+        blindSpot: currentAnalysis.blindSpot,
+        oppositeCase: currentAnalysis.oppositeCase,
+        sharpQuestion: currentAnalysis.sharpQuestion,
+        revisedTakeaway: revised
+      };
+
+      archiveEntries.unshift(entry);
+      updateArchiveCount();
+      renderArchive();
+
+      // Clear workspace for next session
+      document.getElementById('macro-fact').value = '';
+      document.getElementById('initial-hypothesis').value = '';
+      document.getElementById('revised-takeaway').value = '';
+      document.getElementById('output-content').classList.add('hidden');
+      document.getElementById('output-empty').classList.remove('hidden');
+      currentAnalysis = null;
+
+      showToast('Saved to ATLAS Archive.');
+    }
+
+    function updateArchiveCount() {
+      document.getElementById('archive-count').textContent = archiveEntries.length;
+    }
+
+    function renderArchive() {
+      const list = document.getElementById('archive-list');
+      list.innerHTML = '';
+
+      if (archiveEntries.length === 0) {
+        list.innerHTML = '<div class="card-surface editorial-border rounded-2xl p-10 text-center text-alabaster/60">No archived sessions yet.</div>';
+        return;
+      }
+
+      archiveEntries.forEach(entry => {
+        const card = document.createElement('article');
+        card.className = 'card-alabaster rounded-2xl p-6 sm:p-7 shadow-xl border border-champagne/35';
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-charcoal/10">
+            <div class="flex items-center gap-3">
+              <span class="px-3 py-1 rounded-full bg-navy text-alabaster text-[11px] font-medium tracking-wide">${escapeHtml(entry.topic)}</span>
+              <span class="text-xs text-charcoal/55 tracking-wide">${escapeHtml(entry.date)}</span>
+            </div>
+            <button
+              onclick="copyForCapacities('${entry.id}')"
+              class="px-3.5 py-1.5 rounded-lg border border-navy/25 text-navy text-xs font-medium hover:bg-navy hover:text-alabaster transition-colors flex items-center gap-1.5 cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              Copy for Capacities
+            </button>
+          </div>
+
+          <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+              <p class="text-[10px] uppercase tracking-[0.2em] text-charcoal/50 mb-1">Original Hypothesis</p>
+              <p class="text-sm text-charcoal/85 leading-relaxed">${escapeHtml(entry.originalHypothesis)}</p>
+            </div>
+            <div>
+              <p class="text-[10px] uppercase tracking-[0.2em] text-champagne font-semibold mb-1">Counter-Question</p>
+              <p class="font-serif italic text-sm sm:text-base text-navy leading-relaxed">"${escapeHtml(entry.sharpQuestion)}"</p>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-charcoal/10">
+            <p class="text-[10px] uppercase tracking-[0.2em] text-navy font-semibold mb-1">Revised Takeaway</p>
+            <p class="text-sm font-medium text-navy leading-relaxed">${escapeHtml(entry.revisedTakeaway)}</p>
+          </div>
+        `;
+
+        list.appendChild(card);
+      });
+    }
+
+    function copyForCapacities(id) {
+      const entry = archiveEntries.find(e => e.id === id);
+      if (!entry) return;
+
+      const markdown = [
+        `### ATLAS Sparring Log — ${entry.date}`,
+        `**Domain:** ${entry.topic}`,
+        `**Macro Fact:** ${entry.macroFact}`,
+        ``,
+        `- **Initial Hypothesis:** ${entry.originalHypothesis}`,
+        `- **Blind Spot Check:** ${entry.blindSpot}`,
+        `- **Opposite Case:** ${entry.oppositeCase}`,
+        `- **Sharp Question:** *${entry.sharpQuestion}*`,
+        ``,
+        `> **Revised Takeaway:** ${entry.revisedTakeaway}`
+      ].join('\n');
+
+      // Use document.execCommand('copy') for reliable iframe clipboard support
+      const textarea = document.createElement('textarea');
+      textarea.value = markdown;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      try {
+        document.execCommand('copy');
+        showToast('Copied Markdown for Capacities.');
+      } catch (err) {
+        showToast('Could not copy automatically. Please try again.');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+  </script>
+</body>
+</html>
