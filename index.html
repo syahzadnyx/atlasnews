@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATLAS — CessA Atelier · Manual Mode</title>
+  <!-- Inline SVG Favicon to prevent 404 favicon.ico errors -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B1120'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia, serif' font-size='38' font-weight='bold' fill='%23C8A97E'%3EA%3C/text%3E%3C/svg%3E" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display (Serif) & Inter (Sans-serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            midnight: '#0B1120',
+            navyCard: '#0F172A',
+            navyInput: '#090F1D',
+            slateBorder: '#1E293B',
+            alabaster: '#F8FAFC',
+            mutedGrey: '#94A3B8',
+            champagne: '#C8A97E',
+            champagneHover: '#D8BC95',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0B1120;
+      color: #F8FAFC;
+      -webkit-font-smoothing: antialiased;
+    }
+    textarea::-webkit-scrollbar {
+      width: 6px;
+    }
+    textarea::-webkit-scrollbar-track {
+      background: #090F1D;
+    }
+    textarea::-webkit-scrollbar-thumb {
+      background: #1E293B;
+      border-radius: 9999px;
+    }
+    .fade-in {
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-midnight text-alabaster font-sans selection:bg-champagne selection:text-midnight">
+
+  <!-- Main Responsive Container -->
+  <div class="max-w-xl mx-auto px-5 py-8 sm:py-12">
+
+    <!-- 1. Header -->
+    <header class="mb-7">
+      <p class="text-[11px] sm:text-xs font-medium tracking-[0.22em] uppercase text-champagne mb-2">
+        CESSA ATELIER &middot; INTELLIGENCE DESK
+      </p>
+      <h1 class="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-alabaster leading-none mb-2.5">
+        ATLAS
+      </h1>
+      <p class="text-sm text-mutedGrey font-light tracking-wide leading-relaxed">
+        Macro-to-Micro Critical Thinking Engine &middot; Manual Mode
+      </p>
+    </header>
+
+    <!-- 2. Navigation Tabs -->
+    <nav class="mb-6" aria-label="Primary Navigation">
+      <div class="inline-flex items-center p-1.5 rounded-2xl bg-navyCard border border-slateBorder w-full sm:w-auto">
+        <button
+          id="tab-workspace"
+          type="button"
+          class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 bg-champagne text-midnight shadow-sm"
+        >
+          Sparring Workspace
+        </button>
+        <button
+          id="tab-archive"
+          type="button"
+          class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all duration-200 text-mutedGrey hover:text-alabaster flex items-center justify-center gap-2"
+        >
+          <span>Archive</span>
+          <span
+            id="archive-badge"
+            class="inline-flex items-center justify-center w-5 h-5 rounded-full text-[11px] font-semibold bg-slateBorder text-alabaster transition-colors"
+          >
+            1
+          </span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Toast Notification Banner -->
+    <div
+      id="toast"
+      class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-champagne text-midnight text-xs font-semibold shadow-xl transition-all duration-200 flex items-center gap-2"
+      role="status"
+      aria-live="polite"
+    >
+      <span id="toast-message">Action completed</span>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- VIEW 1: SPARRING WORKSPACE                 -->
+    <!-- ========================================== -->
+    <main id="view-workspace" class="space-y-6 fade-in">
+
+      <!-- 3. Focus Domain Pills -->
+      <section aria-label="Focus Domain Selector">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="text-[11px] font-medium tracking-[0.16em] uppercase text-mutedGrey mr-1">
+            Focus Domain:
+          </span>
+          <button type="button" data-domain="#Finance-Investing" class="domain-pill active px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all duration-150 border-champagne text-champagne bg-champagne/10">
+            #Finance-Investing
+          </button>
+          <button type="button" data-domain="#Cybersecurity" class="domain-pill px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all duration-150 border-slateBorder text-alabaster/80 bg-navyCard hover:border-mutedGrey">
+            #Cybersecurity
+          </button>
+          <button type="button" data-domain="#Tech-AI" class="domain-pill px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all duration-150 border-slateBorder text-alabaster/80 bg-navyCard hover:border-mutedGrey">
+            #Tech-AI
+          </button>
+          <button type="button" data-domain="#FinTech" class="domain-pill px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all duration-150 border-slateBorder text-alabaster/80 bg-navyCard hover:border-mutedGrey">
+            #FinTech
+          </button>
+          <button type="button" data-domain="#Macroeconomics" class="domain-pill px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all duration-150 border-slateBorder text-alabaster/80 bg-navyCard hover:border-mutedGrey">
+            #Macroeconomics
+          </button>
+        </div>
+      </section>
+
+      <!-- 4. Step 1: "The Thesis" Input Card -->
+      <section class="rounded-3xl bg-navyCard border border-slateBorder p-6 sm:p-7 shadow-2xl">
+        <div class="flex items-center justify-between gap-3 mb-6">
+          <h2 class="font-serif text-2xl sm:text-[26px] font-semibold text-alabaster tracking-tight">
+            The Thesis
+          </h2>
+          <span
+            id="thesis-status-badge"
+            class="px-3 py-1 rounded-full text-[10px] font-semibold tracking-[0.14em] uppercase border border-slateBorder text-mutedGrey bg-midnight/60 transition-colors"
+          >
+            Input Required
+          </span>
+        </div>
+
+        <!-- Input 1: Macro Fact / News Snippet -->
+        <div class="mb-5">
+          <label for="macro-fact" class="block text-[11px] font-medium tracking-[0.14em] uppercase text-mutedGrey mb-2.5">
+            1. MACRO FACT / NEWS SNIPPET
+          </label>
+          <input
+            id="macro-fact"
+            type="text"
+            placeholder="suku bunga bank Indonesia naik 4 kali tahun ini"
+            class="w-full rounded-2xl bg-navyInput border border-slateBorder px-4 py-3.5 text-sm text-alabaster placeholder:text-mutedGrey/50 focus:outline-none focus:border-champagne transition-colors"
+          />
+        </div>
+
+        <!-- Input 2: My Initial Hypothesis -->
+        <div class="mb-6">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2.5">
+            <label for="initial-hypothesis" class="text-[11px] font-medium tracking-[0.14em] uppercase text-mutedGrey">
+              2. MY INITIAL HYPOTHESIS <span class="text-champagne">*</span>
+            </label>
+            <span class="text-[11px] italic text-mutedGrey/80">
+              Write before seeking counterpoints
+            </span>
+          </div>
+          <textarea
+            id="initial-hypothesis"
+            rows="4"
+            placeholder="Tulis dugaan awal atau analisismu sendiri sebelum meminta sudut pandang baru..."
+            class="w-full rounded-2xl bg-navyInput border border-slateBorder px-4 py-3.5 text-sm text-alabaster placeholder:text-mutedGrey/50 focus:outline-none focus:border-champagne transition-colors resize-y leading-relaxed"
+          ></textarea>
+        </div>
+
+        <!-- Primary Action Button (Champagne Gold) -->
+        <button
+          id="btn-generate-prompt"
+          type="button"
+          disabled
+          class="w-full py-3.5 px-6 rounded-2xl font-semibold text-sm tracking-wide transition-all duration-200 flex items-center justify-center gap-2 bg-champagne/30 text-midnight/60 cursor-not-allowed"
+        >
+          <span>Generate Manual Prompt</span>
+        </button>
+      </section>
+
+      <!-- 5. Step 2: Prompt Ready & Manual Upgrade -->
+      <section id="step-2-section" class="hidden space-y-4 fade-in">
+        <div class="flex items-center justify-between px-1 pt-2">
+          <p class="text-[11px] font-medium tracking-[0.18em] uppercase text-champagne">
+            Step 2 &middot; Prompt Ready &amp; Manual Upgrade
+          </p>
+          <button
+            id="btn-reset-workspace"
+            type="button"
+            class="text-[11px] text-mutedGrey hover:text-alabaster underline underline-offset-4 transition-colors"
+          >
+            New Thesis
+          </button>
+        </div>
+
+        <!-- Generated Read-Only Prompt Card -->
+        <article class="rounded-2xl bg-navyCard border border-champagne/50 p-5 sm:p-6 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-[11px] font-semibold tracking-[0.16em] uppercase text-champagne">
+              Structured Sparring Prompt
+            </h3>
+            <button
+              id="btn-copy-prompt"
+              type="button"
+              class="px-3.5 py-1.5 rounded-lg bg-champagne hover:bg-champagneHover text-midnight text-[11px] font-semibold transition-colors min-w-[96px]"
+            >
+              Copy Prompt
+            </button>
+          </div>
+          <p class="text-xs text-mutedGrey leading-relaxed">
+            Salin prompt ini ke chat AI pilihanmu, lalu tempelkan atau rangkum hasil analisismu sendiri ke empat kartu di bawah.
+          </p>
+          <textarea
+            id="generated-prompt"
+            rows="7"
+            readonly
+            class="w-full rounded-xl bg-navyInput border border-slateBorder px-3.5 py-3 text-xs text-alabaster/90 font-mono leading-relaxed focus:outline-none resize-y"
+          ></textarea>
+        </article>
+
+        <!-- Card 1: Blind Spot Check -->
+        <article class="rounded-2xl bg-navyCard border border-slateBorder p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <h3 class="text-[11px] font-semibold tracking-[0.16em] uppercase text-champagne">
+              Blind Spot Check
+            </h3>
+            <span class="text-[10px] italic text-mutedGrey">Editable</span>
+          </div>
+          <textarea
+            id="out-blind-spot"
+            rows="3"
+            placeholder="Apa celah logika atau asumsi yang mungkin terlewat dari hipotesis awalmu?"
+            class="w-full rounded-xl bg-navyInput border border-slateBorder px-4 py-3 text-sm text-alabaster/95 focus:outline-none focus:border-champagne transition-colors resize-y leading-relaxed"
+          ></textarea>
+        </article>
+
+        <!-- Card 2: Cross-Domain Insight -->
+        <article class="rounded-2xl bg-navyCard border border-slateBorder p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <h3 class="text-[11px] font-semibold tracking-[0.16em] uppercase text-champagne">
+              Cross-Domain Insight
+            </h3>
+            <span class="text-[10px] italic text-mutedGrey">Editable</span>
+          </div>
+          <textarea
+            id="out-cross-domain"
+            rows="3"
+            placeholder="Apa kaitan fakta ini dengan domain lain (Cybersecurity, Tech-AI, FinTech, Makroekonomi)?"
+            class="w-full rounded-xl bg-navyInput border border-slateBorder px-4 py-3 text-sm text-alabaster/95 focus:outline-none focus:border-champagne transition-colors resize-y leading-relaxed"
+          ></textarea>
+        </article>
+
+        <!-- Card 3: Devil's Advocate Question -->
+        <article class="rounded-2xl bg-navyCard border border-champagne/40 p-5 sm:p-6 relative overflow-hidden">
+          <div class="absolute left-0 top-0 bottom-0 w-1 bg-champagne"></div>
+          <div class="flex items-center justify-between gap-2 mb-2.5 pl-1">
+            <h3 class="text-[11px] font-semibold tracking-[0.16em] uppercase text-champagne">
+              Devil's Advocate Question
+            </h3>
+            <span class="text-[10px] italic text-mutedGrey">Editable</span>
+          </div>
+          <textarea
+            id="out-devils-advocate"
+            rows="2"
+            placeholder="1 pertanyaan tajam untuk menguji argumenmu sendiri..."
+            class="w-full rounded-xl bg-navyInput border border-slateBorder px-4 py-3 font-serif italic text-base text-alabaster focus:outline-none focus:border-champagne transition-colors resize-y leading-relaxed"
+          ></textarea>
+        </article>
+
+        <!-- Card 4: Upgraded Hypothesis (Final) -->
+        <article class="rounded-2xl bg-navyCard border border-slateBorder p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="text-[11px] font-semibold tracking-[0.16em] uppercase text-champagne">
+              Upgraded Hypothesis (Final)
+            </h3>
+            <span class="text-[11px] italic text-mutedGrey">Final thesis</span>
+          </div>
+          <textarea
+            id="out-upgraded-hypothesis"
+            rows="4"
+            placeholder="Tulis versi akhir hipotesismu setelah menggabungkan insight baru..."
+            class="w-full rounded-xl bg-navyInput border border-slateBorder px-4 py-3 text-sm text-alabaster focus:outline-none focus:border-champagne transition-colors resize-y leading-relaxed"
+          ></textarea>
+        </article>
+
+        <!-- Action Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <button
+            id="btn-save-archive"
+            type="button"
+            class="w-full py-3.5 px-5 rounded-2xl bg-champagne hover:bg-champagneHover text-midnight font-semibold text-xs sm:text-sm tracking-wide transition-colors flex items-center justify-center gap-2"
+          >
+            Save to Archive
+          </button>
+          <button
+            id="btn-copy-markdown"
+            type="button"
+            class="w-full py-3.5 px-5 rounded-2xl bg-navyCard hover:bg-slateBorder/50 border border-slateBorder text-alabaster font-medium text-xs sm:text-sm tracking-wide transition-colors flex items-center justify-center gap-2"
+          >
+            Copy Markdown for Capacities
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- VIEW 2: ARCHIVE                            -->
+    <!-- ========================================== -->
+    <main id="view-archive" class="hidden space-y-5 fade-in">
+      <div class="flex items-center justify-between px-1">
+        <p class="text-[11px] font-medium tracking-[0.18em] uppercase text-mutedGrey">
+          Saved Theses &middot; Intellectual Journal
+        </p>
+        <span id="archive-count-label" class="text-xs text-champagne font-medium">
+          1 entry
+        </span>
+      </div>
+
+      <!-- Archive Entries Container -->
+      <div id="archive-list" class="space-y-4"></div>
+
+      <!-- Empty State -->
+      <div id="archive-empty" class="hidden rounded-3xl bg-navyCard border border-slateBorder p-10 text-center">
+        <p class="font-serif text-xl text-alabaster mb-2">No saved theses yet</p>
+        <p class="text-sm text-mutedGrey mb-5">
+          Generate your first manual prompt in the Sparring Workspace and save your upgraded thesis here.
+        </p>
+        <button
+          id="btn-go-workspace"
+          type="button"
+          class="px-5 py-2.5 rounded-xl bg-champagne text-midnight text-xs font-semibold hover:bg-champagneHover transition-colors"
+        >
+          Open Sparring Workspace
+        </button>
+      </div>
+    </main>
+
+    <!-- 7. Footer -->
+    <footer class="mt-12 pt-6 border-t border-slateBorder/60 text-center">
+      <p class="text-[11px] tracking-[0.16em] uppercase text-mutedGrey/70">
+        CESSA ATELIER &middot; MANUAL EDITION &middot; THINK FIRST, UPGRADE SECOND
+      </p>
+    </footer>
+  </div>
+
+  <!-- Pure Local Application Logic (Zero External API Calls) -->
+  <script>
+    (function () {
+      const STORAGE_KEY = 'atlas_cessa_manual_archive_v1';
+
+      // Pre-loaded sample entry shown when archive storage is empty
+      const DEFAULT_ENTRY = {
+        id: 'sample-bi-rate-2026',
+        date: '27 Des 2026',
+        domains: ['#Finance-Investing', '#Macroeconomics'],
+        macroFact: 'suku bunga bank Indonesia naik 4 kali tahun ini',
+        initialHypothesis: 'kita harus reduce investment dan lebih banyak megang uang cash dan jangan beli dollar dulu?',
+        blindSpotCheck: 'Menahan seluruh investasi saat suku bunga tinggi justru membuat uang tunai biasa kalah oleh inflasi dan kehilangan potensi imbal hasil dari instrumen berpendapatan tetap (seperti SBN Ritel atau Reksa Dana Pasar Uang) yang bunganya ikut naik.',
+        crossDomainInsight: 'Dalam ekosistem FinTech dan Tech-AI, kenaikan suku bunga memperketat pendanaan startup sehingga perusahaan beralih dari ekspansi agresif ke efisiensi margin dan keamanan sistem (Cybersecurity).',
+        devilsAdvocate: 'Jika bank sentral menaikkan suku bunga untuk menjaga stabilitas Rupiah, aset aman apa yang justru diuntungkan dibanding sekadar menahan cash di tabungan biasa?',
+        upgradedHypothesis: 'Daripada berhenti berinvestasi sepenuhnya, alihkan sebagian porsi ke instrumen likuid yang ikut menikmati suku bunga tinggi (seperti Reksa Dana Pasar Uang atau SBN Ritel) sambil tetap mencicil aset jangka panjang (DCA) pada perusahaan berfundamental kuat dengan kas tebal, sembari memantau selisih suku bunga terhadap USD.'
+      };
+
+      // DOM Elements
+      const tabWorkspace = document.getElementById('tab-workspace');
+      const tabArchive = document.getElementById('tab-archive');
+      const viewWorkspace = document.getElementById('view-workspace');
+      const viewArchive = document.getElementById('view-archive');
+      const archiveBadge = document.getElementById('archive-badge');
+      const archiveCountLabel = document.getElementById('archive-count-label');
+      const archiveList = document.getElementById('archive-list');
+      const archiveEmpty = document.getElementById('archive-empty');
+      const btnGoWorkspace = document.getElementById('btn-go-workspace');
+
+      const domainPills = document.querySelectorAll('.domain-pill');
+      const macroFactInput = document.getElementById('macro-fact');
+      const initialHypothesisInput = document.getElementById('initial-hypothesis');
+      const thesisStatusBadge = document.getElementById('thesis-status-badge');
+      const btnGeneratePrompt = document.getElementById('btn-generate-prompt');
+
+      const step2Section = document.getElementById('step-2-section');
+      const generatedPrompt = document.getElementById('generated-prompt');
+      const btnCopyPrompt = document.getElementById('btn-copy-prompt');
+      const outBlindSpot = document.getElementById('out-blind-spot');
+      const outCrossDomain = document.getElementById('out-cross-domain');
+      const outDevilsAdvocate = document.getElementById('out-devils-advocate');
+      const outUpgradedHypothesis = document.getElementById('out-upgraded-hypothesis');
+      const btnSaveArchive = document.getElementById('btn-save-archive');
+      const btnCopyMarkdown = document.getElementById('btn-copy-markdown');
+      const btnResetWorkspace = document.getElementById('btn-reset-workspace');
+
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toast-message');
+
+      // State
+      let selectedDomains = ['#Finance-Investing'];
+      let expandedIds = new Set();
+      let toastTimeout = null;
+      let copyPromptTimeout = null;
+
+      // Utility: Toast Notification
+      function showToast(message) {
+        toastMessage.textContent = message;
+        toast.classList.remove('hidden');
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => toast.classList.add('hidden'), 2600);
+      }
+
+      // Utility: Reliable Clipboard Copy (iframe-safe)
+      function copyTextToClipboard(text, successMsg) {
+        try {
+          const textArea = document.createElement('textarea');
+          textArea.value = text;
+          textArea.style.position = 'fixed';
+          textArea.style.left = '-9999px';
+          textArea.style.top = '-9999px';
+          document.body.appendChild(textArea);
+          textArea.focus();
+          textArea.select();
+          const copied = document.execCommand('copy');
+          document.body.removeChild(textArea);
+          showToast(copied ? (successMsg || 'Copied to clipboard') : 'Press Ctrl+C to copy');
+          return copied;
+        } catch (err) {
+          showToast('Copy failed');
+          return false;
+        }
+      }
+
+      // Build structured Markdown prompt for any AI chat
+      function buildManualPrompt(domains, macroFact, initialHypothesis) {
+        return `Bertindaklah sebagai **ATLAS**, sparring partner berpikir kritis Macro-to-Micro untuk CessA Atelier. Jangan menggantikan proses berpikirku—tugasmu adalah meng-upgrade hipotesis awalku.
+
+- **Focus Domain:** ${domains.join(', ')}
+- **Macro Fact / News Snippet:** ${macroFact}
+- **My Initial Hypothesis:** ${initialHypothesis}
+
+Tolong balas secara singkat, tajam, dan terstruktur dalam Bahasa Indonesia dengan 4 bagian berikut:
+1. **Blind Spot Check:** Celah logika atau asumsi yang mungkin terlewat dari hipotesis awalku.
+2. **Cross-Domain Insight:** Kaitan fakta ini dengan domain lain (Cybersecurity, Tech-AI, FinTech, atau Makroekonomi).
+3. **Devil's Advocate Question:** 1 pertanyaan tajam untuk menguji argumenku sendiri.
+4. **Upgraded Hypothesis (Suggestions):** 1–2 saran versi tesis yang lebih matang hasil penggabungan ide awalku dan insight baru.`;
+      }
+
+      // Format full thesis cleanly as YAML-friendly Markdown for Capacities
+      function formatCapacitiesMarkdown(entry) {
+        const yamlTags = entry.domains
+          .map((d) => `  - ${d.replace(/^#/, '')}`)
+          .join('\n');
+
+        return `---
+type: ATLAS Thesis
+date: ${entry.date}
+tags:
+${yamlTags}
+  - CessA-Projects
+---
+
+# ATLAS Thesis — ${entry.date}
+
+**Macro Fact:** ${entry.macroFact}
+
+## 1. Initial Hypothesis
+${entry.initialHypothesis}
+
+## 2. Blind Spot Check
+${entry.blindSpotCheck || '_Belum diisi_'}
+
+## 3. Cross-Domain Insight
+${entry.crossDomainInsight || '_Belum diisi_'}
+
+## 4. Devil's Advocate Question
+> *${entry.devilsAdvocate || 'Belum diisi'}*
+
+## 5. Upgraded Hypothesis (Final)
+${entry.upgradedHypothesis || '_Belum diisi_'}
+
+---
+Linked concepts: ${entry.domains.map((d) => d.replace('#', '@')).join(' ')}`;
+      }
+
+      // Escape HTML helper
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str || '';
+        return div.innerHTML;
+      }
+
+      // LocalStorage Archive Helpers
+      function loadArchive() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify([DEFAULT_ENTRY]));
+            return [DEFAULT_ENTRY];
+          }
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) && parsed.length > 0 ? parsed : [DEFAULT_ENTRY];
+        } catch (e) {
+          return [DEFAULT_ENTRY];
+        }
+      }
+
+      function saveArchiveList(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (e) {}
+        updateArchiveBadge(list.length);
+      }
+
+      function updateArchiveBadge(count) {
+        archiveBadge.textContent = count;
+        archiveCountLabel.textContent = `${count} ${count === 1 ? 'entry' : 'entries'}`;
+      }
+
+      // Tab Switching
+      function switchTab(tab) {
+        if (tab === 'workspace') {
+          viewWorkspace.classList.remove('hidden');
+          viewArchive.classList.add('hidden');
+          tabWorkspace.className = 'flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 bg-champagne text-midnight shadow-sm';
+          tabArchive.className = 'flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all duration-200 text-mutedGrey hover:text-alabaster flex items-center justify-center gap-2';
+        } else {
+          viewWorkspace.classList.add('hidden');
+          viewArchive.classList.remove('hidden');
+          tabArchive.className = 'flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 bg-champagne text-midnight shadow-sm flex items-center justify-center gap-2';
+          tabWorkspace.className = 'flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all duration-200 text-mutedGrey hover:text-alabaster';
+          renderArchive();
+        }
+      }
+
+      tabWorkspace.addEventListener('click', () => switchTab('workspace'));
+      tabArchive.addEventListener('click', () => switchTab('archive'));
+      btnGoWorkspace.addEventListener('click', () => switchTab('workspace'));
+
+      // Focus Domain Pill Toggle (multi-select, at least 1 active)
+      domainPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const domain = pill.getAttribute('data-domain');
+          if (selectedDomains.includes(domain)) {
+            if (selectedDomains.length === 1) {
+              showToast('Keep at least one Focus Domain');
+              return;
+            }
+            selectedDomains = selectedDomains.filter((d) => d !== domain);
+            pill.classList.remove('active', 'border-champagne', 'text-champagne', 'bg-champagne/10');
+            pill.classList.add('border-slateBorder', 'text-alabaster/80', 'bg-navyCard');
+          } else {
+            selectedDomains.push(domain);
+            pill.classList.add('active', 'border-champagne', 'text-champagne', 'bg-champagne/10');
+            pill.classList.remove('border-slateBorder', 'text-alabaster/80', 'bg-navyCard');
+          }
+        });
+      });
+
+      // Validate Step 1 Inputs
+      function updateInputState() {
+        const hasFact = macroFactInput.value.trim().length > 0;
+        const hasHypo = initialHypothesisInput.value.trim().length > 0;
+        const isReady = hasFact && hasHypo;
+
+        if (isReady) {
+          thesisStatusBadge.textContent = 'READY';
+          thesisStatusBadge.className = 'px-3 py-1 rounded-full text-[10px] font-semibold tracking-[0.14em] uppercase border border-champagne/60 text-champagne bg-champagne/10 transition-colors';
+          btnGeneratePrompt.disabled = false;
+          btnGeneratePrompt.className = 'w-full py-3.5 px-6 rounded-2xl font-semibold text-sm tracking-wide transition-all duration-200 flex items-center justify-center gap-2 bg-champagne hover:bg-champagneHover text-midnight shadow-lg cursor-pointer';
+        } else {
+          thesisStatusBadge.textContent = 'INPUT REQUIRED';
+          thesisStatusBadge.className = 'px-3 py-1 rounded-full text-[10px] font-semibold tracking-[0.14em] uppercase border border-slateBorder text-mutedGrey bg-midnight/60 transition-colors';
+          btnGeneratePrompt.disabled = true;
+          btnGeneratePrompt.className = 'w-full py-3.5 px-6 rounded-2xl font-semibold text-sm tracking-wide transition-all duration-200 flex items-center justify-center gap-2 bg-champagne/30 text-midnight/60 cursor-not-allowed';
+        }
+      }
+
+      macroFactInput.addEventListener('input', updateInputState);
+      initialHypothesisInput.addEventListener('input', updateInputState);
+
+      // Step 1 -> Step 2: Generate Manual Prompt (Purely Local)
+      btnGeneratePrompt.addEventListener('click', () => {
+        const macroFact = macroFactInput.value.trim();
+        const initialHypothesis = initialHypothesisInput.value.trim();
+        if (!macroFact || !initialHypothesis) return;
+
+        generatedPrompt.value = buildManualPrompt(selectedDomains, macroFact, initialHypothesis);
+        step2Section.classList.remove('hidden');
+        step2Section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        showToast('Manual prompt generated');
+      });
+
+      // Copy Prompt Button with inline "Copied!" visual feedback
+      btnCopyPrompt.addEventListener('click', () => {
+        const ok = copyTextToClipboard(generatedPrompt.value, 'Prompt copied to clipboard');
+        if (ok) {
+          btnCopyPrompt.textContent = 'Copied!';
+          btnCopyPrompt.classList.remove('bg-champagne', 'hover:bg-champagneHover');
+          btnCopyPrompt.classList.add('bg-alabaster', 'text-midnight');
+          if (copyPromptTimeout) clearTimeout(copyPromptTimeout);
+          copyPromptTimeout = setTimeout(() => {
+            btnCopyPrompt.textContent = 'Copy Prompt';
+            btnCopyPrompt.classList.add('bg-champagne', 'hover:bg-champagneHover');
+            btnCopyPrompt.classList.remove('bg-alabaster');
+          }, 1800);
+        }
+      });
+
+      // Build current entry object
+      function buildCurrentEntry() {
+        const now = new Date();
+        const formattedDate = now.toLocaleDateString('id-ID', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric'
+        });
+        return {
+          id: `thesis-${Date.now()}`,
+          date: formattedDate,
+          domains: [...selectedDomains],
+          macroFact: macroFactInput.value.trim(),
+          initialHypothesis: initialHypothesisInput.value.trim(),
+          blindSpotCheck: outBlindSpot.value.trim(),
+          crossDomainInsight: outCrossDomain.value.trim(),
+          devilsAdvocate: outDevilsAdvocate.value.trim(),
+          upgradedHypothesis: outUpgradedHypothesis.value.trim()
+        };
+      }
+
+      // Save to Archive
+      btnSaveArchive.addEventListener('click', () => {
+        const entry = buildCurrentEntry();
+        if (!entry.macroFact || !entry.initialHypothesis) {
+          showToast('Fill Macro Fact & Initial Hypothesis first');
+          return;
+        }
+        const list = loadArchive();
+        list.unshift(entry);
+        saveArchiveList(list);
+        showToast('Saved to Archive');
+      });
+
+      // Copy Markdown for Capacities
+      btnCopyMarkdown.addEventListener('click', () => {
+        const entry = buildCurrentEntry();
+        const md = formatCapacitiesMarkdown(entry);
+        copyTextToClipboard(md, 'Markdown copied for Capacities');
+      });
+
+      // Reset Workspace for a New Thesis
+      btnResetWorkspace.addEventListener('click', () => {
+        macroFactInput.value = '';
+        initialHypothesisInput.value = '';
+        generatedPrompt.value = '';
+        outBlindSpot.value = '';
+        outCrossDomain.value = '';
+        outDevilsAdvocate.value = '';
+        outUpgradedHypothesis.value = '';
+        step2Section.classList.add('hidden');
+        updateInputState();
+        macroFactInput.focus();
+      });
+
+      // Render Archive View (with expand/collapse details)
+      function renderArchive() {
+        const list = loadArchive();
+        updateArchiveBadge(list.length);
+        archiveList.innerHTML = '';
+
+        if (list.length === 0) {
+          archiveEmpty.classList.remove('hidden');
+          return;
+        }
+
+        archiveEmpty.classList.add('hidden');
+
+        list.forEach((entry) => {
+          const isExpanded = expandedIds.has(entry.id);
+          const card = document.createElement('article');
+          card.className = 'rounded-3xl bg-navyCard border border-slateBorder p-6 space-y-4 shadow-lg';
+
+          const domainBadges = (entry.domains || [])
+            .map(
+              (d) =>
+                `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-medium border border-champagne/40 text-champagne bg-champagne/10">${escapeHtml(d)}</span>`
+            )
+            .join('');
+
+          card.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slateBorder/70">
+              <div class="flex flex-wrap items-center gap-1.5">${domainBadges}</div>
+              <span class="text-[11px] text-mutedGrey font-medium">${escapeHtml(entry.date)}</span>
+            </div>
+
+            <div>
+              <p class="text-[10px] font-semibold tracking-[0.14em] uppercase text-mutedGrey mb-1">Macro Fact</p>
+              <p class="text-sm text-alabaster font-medium leading-relaxed">${escapeHtml(entry.macroFact)}</p>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-navyInput border border-slateBorder/70">
+              <p class="text-[10px] font-semibold tracking-[0.14em] uppercase text-mutedGrey mb-1">Initial Hypothesis</p>
+              <p class="text-xs sm:text-sm text-alabaster/80 italic leading-relaxed">${escapeHtml(entry.initialHypothesis)}</p>
+            </div>
+
+            <div>
+              <p class="text-[10px] font-semibold tracking-[0.14em] uppercase text-champagne mb-1">Upgraded Hypothesis (Final)</p>
+              <p class="text-sm text-alabaster/95 leading-relaxed">${escapeHtml(entry.upgradedHypothesis || '—')}</p>
+            </div>
+
+            ${isExpanded ? `
+              <div class="space-y-3 pt-3 border-t border-slateBorder/60 fade-in">
+                <div>
+                  <p class="text-[10px] font-semibold tracking-[0.14em] uppercase text-champagne mb-1">Blind Spot Check</p>
+                  <p class="text-xs sm:text-sm text-alabaster/85 leading-relaxed">${escapeHtml(entry.blindSpotCheck || '—')}</p>
+                </div>
+                <div>
+                  <p class="text-[10px] font-semibold tracking-[0.14em] uppercase text-champagne mb-1">Cross-Domain Insight</p>
+                  <p class="text-xs sm:text-sm text-alabaster/85 leading-relaxed">${escapeHtml(entry.crossDomainInsight || '—')}</p>
+                </div>
+                <div class="pl-3 border-l-2 border-champagne">
+                  <p class="text-[10px] font-semibold tracking-[0.14em] uppercase text-champagne mb-1">Devil's Advocate Question</p>
+                  <p class="font-serif italic text-sm sm:text-base text-alabaster/95 leading-relaxed">${escapeHtml(entry.devilsAdvocate || '—')}</p>
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2">
+              <button
+                type="button"
+                data-action="toggle"
+                data-id="${escapeHtml(entry.id)}"
+                class="px-3.5 py-2 rounded-xl bg-midnight/70 hover:bg-slateBorder/50 border border-slateBorder text-xs font-medium text-champagne transition-colors"
+              >
+                ${isExpanded ? 'Hide Details' : 'View Details'}
+              </button>
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  data-action="copy"
+                  data-id="${escapeHtml(entry.id)}"
+                  class="px-4 py-2 rounded-xl bg-navyInput hover:bg-slateBorder/50 border border-slateBorder text-xs font-medium text-alabaster transition-colors"
+                >
+                  Copy Markdown
+                </button>
+                <button
+                  type="button"
+                  data-action="delete"
+                  data-id="${escapeHtml(entry.id)}"
+                  class="px-4 py-2 rounded-xl bg-red-950/30 hover:bg-red-900/50 border border-red-900/50 text-xs font-medium text-red-200 transition-colors"
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          `;
+
+          archiveList.appendChild(card);
+        });
+
+        archiveList.querySelectorAll('button[data-action]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const action = btn.getAttribute('data-action');
+            const id = btn.getAttribute('data-id');
+            const currentList = loadArchive();
+            const target = currentList.find((item) => item.id === id);
+
+            if (action === 'toggle') {
+              if (expandedIds.has(id)) {
+                expandedIds.delete(id);
+              } else {
+                expandedIds.add(id);
+              }
+              renderArchive();
+            } else if (action === 'copy' && target) {
+              copyTextToClipboard(formatCapacitiesMarkdown(target), 'Markdown copied for Capacities');
+            } else if (action === 'delete') {
+              expandedIds.delete(id);
+              const updated = currentList.filter((item) => item.id !== id);
+              try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+              } catch (e) {}
+              updateArchiveBadge(updated.length);
+              if (updated.length === 0) {
+                archiveList.innerHTML = '';
+                archiveEmpty.classList.remove('hidden');
+              } else {
+                renderArchive();
+              }
+              showToast('Entry deleted');
+            }
+          });
+        });
+      }
+
+      // Initialize App
+      const initialList = loadArchive();
+      updateArchiveBadge(initialList.length);
+      updateInputState();
+    })();
+  </script>
+</body>
+</html>
